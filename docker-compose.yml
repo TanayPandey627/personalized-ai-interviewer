@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: interviewer
+      POSTGRES_USER: ${DATABASE_USER:-interviewer}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-interviewer}
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-interviewer} -d interviewer"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  ai:
+    build: ./ai
+    environment:
+      AI_MODE: ${AI_MODE:-mock}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-local-internal-token}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    ports: ["8000:8000"]
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/interviewer
+      DATABASE_USER: ${DATABASE_USER:-interviewer}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-interviewer}
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-this-32-bytes-minimum}
+      AI_SERVICE_URL: http://ai:8000
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-local-internal-token}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_CLIENT_URL: ${LIVEKIT_CLIENT_URL:-ws://localhost:7880}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports: ["8080:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+      ai: {condition: service_started}
+  livekit:
+    image: livekit/livekit-server:latest
+    command: ["--dev", "--bind", "0.0.0.0"]
+    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports: ["5173:80"]
+    depends_on: [backend]
+volumes:
+  pgdata:

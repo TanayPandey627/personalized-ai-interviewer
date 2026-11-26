@@ -1,0 +1,36 @@
+# Git ignore
+.env
+*.env.local
+
+# Java
+target/
+*.class
+*.jar
+.mvn/timing.properties
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Docker
+.docker/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db

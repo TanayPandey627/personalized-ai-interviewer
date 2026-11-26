@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/interviewer}
+    username: ${DATABASE_USER:interviewer}
+    password: ${DATABASE_PASSWORD:interviewer}
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+app:
+  jwt-secret: ${JWT_SECRET:local-development-secret-change-this-32-bytes-minimum}
+  python-url: ${AI_SERVICE_URL:http://ai:8000}
+  internal-token: ${INTERNAL_SERVICE_TOKEN:local-internal-token}
+  livekit-url: ${LIVEKIT_URL:}
+  livekit-key: ${LIVEKIT_API_KEY:}
+  livekit-secret: ${LIVEKIT_API_SECRET:}
+  livekit-client-url: ${LIVEKIT_CLIENT_URL:ws://localhost:7880}
+  google-client-id: ${GOOGLE_CLIENT_ID:}
